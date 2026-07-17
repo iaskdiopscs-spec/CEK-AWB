@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cek Posisi SMU Kargo Kendari</title>
+  <link href="https://jsdelivr.net" rel="stylesheet">
+  <style>
+    body { background-color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 15px; }
+    .search-container { background: white; padding: 25px 20px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); width: 100%; max-width: 420px; text-align: center; }
+    .btn-cek { background-color: #0d6efd; color: white; width: 100%; padding: 14px; border-radius: 10px; font-weight: bold; border: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1rem; }
+    .btn-cek:hover { background-color: #0b5ed7; }
+    .result-box { text-align: left; background: #f8f9fa; padding: 15px; border-radius: 12px; margin-top: 20px; border-left: 5px solid #198754; display: none; }
+    .table-detail td { padding: 6px 4px; vertical-align: top; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+  <div class="search-container">
+    <h4 class="mb-2 text-dark fw-bold">📦 Cek Posisi SMU</h4>
+    <p class="text-muted small mb-4">Silakan masukkan nomor AWB / SMU Anda di bawah ini untuk mengecek kargo Kendari.</p>
+    
+    <div class="mb-3">
+      <input type="text" id="input_smu" class="form-control form-control-lg text-center" placeholder="Masukkan nomor SMU..." autocomplete="off" style="border-radius: 10px;">
+    </div>
+    
+    <button class="btn-cek w-100" type="button" id="btnCek" onclick="mulaiCek()">
+      <span id="spinLoading" class="spinner-border spinner-border-sm d-none" role="status"></span>
+      <span id="textTombol">CEK AWB</span>
+    </button>
+
+    <!-- Hasil Pencarian -->
+    <div id="boxHasil" class="result-box">
+      <h6 class="text-success fw-bold mb-3" style="font-size: 0.95rem;">✓ DATA DITEMUKAN (SUDAH TIBA)</h6>
+      <table class="w-100 table-detail">
+        <tr><td width="35%"><strong>Nomor SMU</strong></td><td width="5%">:</td><td><span id="txtSMU" class="fw-bold"></span></td></tr>
+        <tr><td><strong>Rute / Asal</strong></td><td>:</td><td><span id="txtRute"></span></td></tr>
+        <tr><td><strong>Penerima</strong></td><td>:</td><td><span id="txtPemilik" class="text-uppercase"></span></td></tr>
+        <tr><td><strong>No Flight</strong></td><td>:</td><td><span id="txtPesawat"></span></td></tr>
+        <tr><td><strong>Jam Tiba</strong></td><td>:</td><td><span id="txtJam"></span> WITA</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // DATABASE DATA KARGO ANDA (Format JSON)
+    // Cukup ganti data di dalam tanda kurung siku [] ini setiap kali update data harian
+    const DATABASE_KARGO = [
+      { "smu": "990-01185", "rute": "SUB ➔ KDI", "pemilik": "PT. MAJU JAYA", "pesawat": "GA604", "jam": "17-07-2026 14:30" },
+      { "smu": "126-55432", "rute": "CGK ➔ KDI", "pemilik": "BUDI SANTOSO", "pesawat": "ID6242", "jam": "17-07-2026 15:45" }
+    ];
+
+    function mulaiCek() {
+      var nomorSMU = document.getElementById("input_smu").value.trim().toLowerCase();
+      if (!nomorSMU) return alert("Nomor SMU tidak boleh kosong!");
+
+      // Tampilkan animasi loading instan (0.2 detik selesai)
+      document.getElementById("spinLoading").classList.remove("d-none");
+      document.getElementById("textTombol").innerText = "Mencari...";
+      document.getElementById("boxHasil").style.display = "none";
+
+      setTimeout(function() {
+        document.getElementById("spinLoading").classList.add("d-none");
+        document.getElementById("textTombol").innerText = "CEK AWB";
+
+        // Cari data lokal langsung di HP kustomer tanpa nembak server lelet
+        var hasil = DATABASE_KARGO.find(item => item.smu.toLowerCase() === nomorSMU);
+
+        if (hasil) {
+          document.getElementById("boxHasil").style.display = "block";
+          document.getElementById("txtSMU").innerText = hasil.smu;
+          document.getElementById("txtRute").innerText = hasil.rute;
+          document.getElementById("txtPemilik").innerText = hasil.pemilik;
+          document.getElementById("txtPesawat").innerText = hasil.pesawat;
+          document.getElementById("txtJam").innerText = hasil.jam;
+        } else {
+          alert("Nomor AWB/SMU belum masuk data Manifest atau belum tiba di Terminal Kargo Kendari.");
+        }
+      }, 250); // Kecepatan cari kilat hanya 0.25 detik!
+    }
+  </script>
+</body>
+</html>
